@@ -1,12 +1,12 @@
 [
   {
     "name": "lightspeed-service-api",
-    "image": "registry.redhat.io/openshift-lightspeed/lightspeed-service-api-rhel9@sha256:4f277cc3db35287fe3f0a5ae421d446af7f2e9f1917f4d601d6391b1e9b9c7f2",
+    "image": "quay.io/dmesser-org/lightspeed-service-api:multi-agent-v14",
     "revision": "0cd43e7847b72c21c3139e7e821a43fc310a4b29"
   },
   {
     "name": "lightspeed-console-plugin",
-    "image": "registry.redhat.io/openshift-lightspeed/lightspeed-console-plugin-rhel9@sha256:1887c690e4e37dcffe0fd574e003f86bc5e7624720431b587871b990dd75afa6",
+    "image": "quay.io/dmesser-org/lightspeed-console-plugin:multi-agent-v14",
     "revision": "0e1fca1456e1ef9084b640c350eda22f931e29a9"
   },
   {
@@ -16,7 +16,7 @@
   },
   {
     "name": "lightspeed-operator",
-    "image": "registry.redhat.io/openshift-lightspeed/lightspeed-rhel9-operator@sha256:310eb712f344d3469fa30283a46ef96972f5320234224b4aa1e9a93ffefed08b",
+    "image": "quay.io/dmesser-org/lightspeed-operator:multi-agent-v14",
     "revision": "ccc503d02bcec308c58d985835e9102ad8ad8a69"
   },
   {

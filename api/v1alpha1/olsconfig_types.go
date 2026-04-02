@@ -253,6 +253,39 @@ type OLSSpec struct {
 	// +kubebuilder:validation:Optional
 	// +operator-sdk:csv:customresourcedefinitions:type=spec,displayName="Tools Approval Configuration",xDescriptors={"urn:alm:descriptor:com.tectonic.ui:advanced"}
 	ToolsApprovalConfig *ToolsApprovalConfig `json:"toolsApprovalConfig,omitempty"`
+
+	// Optional Sympozium-ai backend configuration. When enabled, OLS proxies
+	// queries to a Sympozium web-proxy endpoint instead of calling the LLM directly.
+	// This enables the multi-agent architecture with semantic routing and
+	// human-in-the-loop tool approval.
+	// +kubebuilder:validation:Optional
+	// +operator-sdk:csv:customresourcedefinitions:type=spec,displayName="Sympozium Backend",xDescriptors={"urn:alm:descriptor:com.tectonic.ui:advanced"}
+	SympoziumBackend *SympoziumBackendConfig `json:"sympoziumBackend,omitempty"`
+}
+
+// SympoziumBackendConfig configures OLS to proxy queries through a Sympozium-ai
+// web-proxy endpoint, enabling multi-agent orchestration with semantic routing
+// and human-in-the-loop tool approval.
+type SympoziumBackendConfig struct {
+	// Enabled activates the Sympozium backend mode.
+	// When true, streaming queries are proxied to Sympozium instead of the LLM.
+	// +kubebuilder:default=false
+	Enabled bool `json:"enabled"`
+
+	// URL is the Sympozium web-proxy endpoint.
+	// Example: http://sympozium-web-proxy.sympozium-system.svc:8080
+	// +kubebuilder:validation:Required
+	URL string `json:"url"`
+
+	// InstanceName is the SympoziumInstance CR to target.
+	// +kubebuilder:default="openshift-lightspeed"
+	InstanceName string `json:"instanceName,omitempty"`
+
+	// AuthSecretRef references a Secret containing the API key
+	// for authenticating with the Sympozium web-proxy.
+	// The secret must contain a key named "api-key".
+	// +kubebuilder:validation:Optional
+	AuthSecretRef *corev1.LocalObjectReference `json:"authSecretRef,omitempty"`
 }
 
 // Persistent Storage Configuration

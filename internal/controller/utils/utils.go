@@ -857,6 +857,14 @@ func ForEachExternalSecret(cr *olsv1alpha1.OLSConfig, fn func(name string, sourc
 		}
 	}
 
+	// 4. Sympozium backend auth secret
+	if cfg := cr.Spec.OLSConfig.SympoziumBackend; cfg != nil && cfg.Enabled &&
+		cfg.AuthSecretRef != nil && cfg.AuthSecretRef.Name != "" {
+		if err := fn(cfg.AuthSecretRef.Name, "sympozium-backend"); err != nil {
+			return err
+		}
+	}
+
 	return nil
 }
 

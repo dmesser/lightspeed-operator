@@ -398,10 +398,10 @@ func GenerateOLSDeployment(r reconciler.Reconciler, cr *olsv1alpha1.OLSConfig) (
 							Ports:           ports,
 							SecurityContext: utils.RestrictedContainerSecurityContext(),
 							VolumeMounts:    volumeMounts,
-							Env: append(utils.GetProxyEnvVars(), corev1.EnvVar{
+							Env: sympoziumEnvVars(cr, append(utils.GetProxyEnvVars(), corev1.EnvVar{
 								Name:  "OLS_CONFIG_FILE",
 								Value: path.Join(utils.OLSConfigMountRoot, utils.OLSConfigFilename),
-							}),
+							})),
 							Resources: *ols_server_resources,
 							ReadinessProbe: &corev1.Probe{
 								ProbeHandler: corev1.ProbeHandler{
@@ -644,4 +644,22 @@ func RestartAppServer(r reconciler.Reconciler, ctx context.Context, deployment .
 	}
 
 	return nil
+}
+
+func sympoziumEnvVars(cr *olsv1alpha1.OLSConfig, base []corev1.EnvVar) []corev1.EnvVar {
+	cfg := cr.Spec.OLSConfig.SympoziumBackend
+	if cfg == nil || !cfg.Enabled || cfg.AuthSecretRef == nil || cfg.AuthSecretRef.Name == "" {
+		return base
+	}
+	return append(base, corev1.EnvVar{
+		Name: "SYMPOZIUM_API_KEY",
+		ValueFrom: &corev1.EnvVarSource{
+			SecretKeyRef: &corev1.SecretKeySelector{
+				LocalObjectReference: corev1.LocalObjectReference{
+					Name: cfg.AuthSecretRef.Name,
+				},
+				Key: "api-key",
+			},
+		},
+	})
 }

@@ -4519,6 +4519,49 @@ spec:
                         pattern: ^(\+|-)?(([0-9]+(\.[0-9]*)?)|(\.[0-9]+))(([KMGTPE]i)|[numkMGTPE]|([eE](\+|-)?(([0-9]+(\.[0-9]*)?)|(\.[0-9]+))))?$
                         x-kubernetes-int-or-string: true
                     type: object
+                  sympoziumBackend:
+                    description: |-
+                      Optional Sympozium-ai backend configuration. When enabled, OLS proxies
+                      queries to a Sympozium web-proxy endpoint instead of calling the LLM directly.
+                      This enables the multi-agent architecture with semantic routing and
+                      human-in-the-loop tool approval.
+                    properties:
+                      authSecretRef:
+                        description: |-
+                          AuthSecretRef references a Secret containing the API key
+                          for authenticating with the Sympozium web-proxy.
+                          The secret must contain a key named "api-key".
+                        properties:
+                          name:
+                            default: ""
+                            description: |-
+                              Name of the referent.
+                              This field is effectively required, but due to backwards compatibility is
+                              allowed to be empty. Instances of this type with an empty value here are
+                              almost certainly wrong.
+                              More info: https://kubernetes.io/docs/concepts/overview/working-with-objects/names/#names
+                            type: string
+                        type: object
+                        x-kubernetes-map-type: atomic
+                      enabled:
+                        default: false
+                        description: |-
+                          Enabled activates the Sympozium backend mode.
+                          When true, streaming queries are proxied to Sympozium instead of the LLM.
+                        type: boolean
+                      instanceName:
+                        default: openshift-lightspeed
+                        description: InstanceName is the SympoziumInstance CR to target.
+                        type: string
+                      url:
+                        description: |-
+                          URL is the Sympozium web-proxy endpoint.
+                          Example: http://sympozium-web-proxy.sympozium-system.svc:8080
+                        type: string
+                    required:
+                    - enabled
+                    - url
+                    type: object
                   tlsConfig:
                     description: TLS configuration of the Lightspeed backend's HTTPS
                       endpoint

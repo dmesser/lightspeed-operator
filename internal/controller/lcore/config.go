@@ -896,6 +896,28 @@ func buildLCoreToolsApprovalConfig(_ reconciler.Reconciler, cr *olsv1alpha1.OLSC
 	}
 }
 
+// buildLCoreSympoziumBackendConfig generates the sympozium_backend section for
+// proxying queries to a Sympozium-ai web-proxy with multi-agent orchestration.
+// Returns nil when the feature is not configured/enabled.
+func buildLCoreSympoziumBackendConfig(_ reconciler.Reconciler, cr *olsv1alpha1.OLSConfig) map[string]interface{} {
+	cfg := cr.Spec.OLSConfig.SympoziumBackend
+	if cfg == nil || !cfg.Enabled {
+		return nil
+	}
+
+	result := map[string]interface{}{
+		"url":           cfg.URL,
+		"instance_name": cfg.InstanceName,
+	}
+
+	if cfg.AuthSecretRef != nil && cfg.AuthSecretRef.Name != "" {
+		envVarName := "SYMPOZIUM_API_KEY"
+		result["api_key"] = fmt.Sprintf("${env.%s}", envVarName)
+	}
+
+	return result
+}
+
 // buildLCoreConfigYAML assembles the complete Lightspeed Core Service configuration and converts to YAML
 func buildLCoreConfigYAML(r reconciler.Reconciler, cr *olsv1alpha1.OLSConfig) (string, error) {
 	// Build the complete config as a map
@@ -924,6 +946,11 @@ func buildLCoreConfigYAML(r reconciler.Reconciler, cr *olsv1alpha1.OLSConfig) (s
 	// MCP servers configuration (includes introspection + user-defined servers)
 	if mcpServers := buildLCoreMCPServersConfig(r, cr); len(mcpServers) > 0 {
 		config["mcp_servers"] = mcpServers // Model Context Protocol servers
+	}
+
+	// Sympozium backend for multi-agent orchestration with human-in-the-loop
+	if sympoziumCfg := buildLCoreSympoziumBackendConfig(r, cr); sympoziumCfg != nil {
+		config["sympozium_backend"] = sympoziumCfg
 	}
 
 	// Convert to YAML

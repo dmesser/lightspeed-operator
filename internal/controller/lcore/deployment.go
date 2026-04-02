@@ -341,6 +341,21 @@ func buildLightspeedStackEnvVars(_ reconciler.Reconciler, cr *olsv1alpha1.OLSCon
 		},
 	}
 
+	// Sympozium backend API key
+	if cfg := cr.Spec.OLSConfig.SympoziumBackend; cfg != nil && cfg.Enabled && cfg.AuthSecretRef != nil && cfg.AuthSecretRef.Name != "" {
+		envVars = append(envVars, corev1.EnvVar{
+			Name: "SYMPOZIUM_API_KEY",
+			ValueFrom: &corev1.EnvVarSource{
+				SecretKeyRef: &corev1.SecretKeySelector{
+					LocalObjectReference: corev1.LocalObjectReference{
+						Name: cfg.AuthSecretRef.Name,
+					},
+					Key: "api-key",
+				},
+			},
+		})
+	}
+
 	return envVars
 }
 

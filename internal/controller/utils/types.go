@@ -185,6 +185,16 @@ type OLSConfig struct {
 	ToolFiltering *ToolFilteringConfig `json:"tool_filtering,omitempty"`
 	// Tool execution approval configuration
 	ToolsApproval *ToolsApprovalConfig `json:"tools_approval,omitempty"`
+	// Sympozium multi-agent backend for proxying queries to Sympozium-ai web-proxy
+	SympoziumBackend *SympoziumBackendOLSConfig `json:"sympozium_backend,omitempty"`
+}
+
+// SympoziumBackendOLSConfig holds the Sympozium backend settings serialized
+// into the OLS service YAML configuration (under ols_config.sympozium_backend).
+type SympoziumBackendOLSConfig struct {
+	URL          string `json:"url"`
+	InstanceName string `json:"instance_name"`
+	APIKey       string `json:"api_key,omitempty"`
 }
 
 // ToolFilteringConfig defines configuration for tool filtering using hybrid RAG retrieval

@@ -500,6 +500,18 @@ func GenerateOLSConfigMap(r reconciler.Reconciler, ctx context.Context, cr *olsv
 		}
 	}
 
+	// Sympozium multi-agent backend (proxies queries to Sympozium-ai web-proxy)
+	if cfg := cr.Spec.OLSConfig.SympoziumBackend; cfg != nil && cfg.Enabled {
+		sympCfg := &utils.SympoziumBackendOLSConfig{
+			URL:          cfg.URL,
+			InstanceName: cfg.InstanceName,
+		}
+		if cfg.AuthSecretRef != nil && cfg.AuthSecretRef.Name != "" {
+			sympCfg.APIKey = "${env.SYMPOZIUM_API_KEY}"
+		}
+		appSrvConfigFile.OLSConfig.SympoziumBackend = sympCfg
+	}
+
 	// Marshal the configuration to YAML format
 	configFileBytes, err := yaml.Marshal(appSrvConfigFile)
 	if err != nil {
